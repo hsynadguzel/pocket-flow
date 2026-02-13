@@ -1,4 +1,4 @@
-# Pocket Flow 🚀
+# Pocket Flow 
 
 ![Pocket Flow Screens](image.png)
 
@@ -16,7 +16,7 @@ Bu proje, ölçeklenebilirlik, test edilebilirlik ve sürdürülebilirlik sağla
 *   **Filtreleme Seçenekleri:** Tarih, kategori ve işlem türüne göre geçmiş işlemlerinizi filtreleyin.
 *   **Karanlık Mod Desteği:** Sistem temasını takip eden uyumlu karanlık mod.
 
-### 🏗️ Mimari ve Teknolojiler
+### Mimari ve Teknolojiler
 
 Proje, **Clean Architecture** katmanlı yapısı üzerine inşa edilmiştir:
 
@@ -38,7 +38,7 @@ Proje, **Clean Architecture** katmanlı yapısı üzerine inşa edilmiştir:
 
 This project is developed adopting **Clean Architecture** principles to ensure scalability, testability, and maintainability.
 
-### 🌟 Features
+### Features
 
 *   **Modern and Sleek UI:** A spacious, colorful, and animated modern design prioritizing user experience.
 *   **Income/Expense Tracking:** Easily add your expenses and income by category (Groceries, Transportation, Rent, etc.).
@@ -46,7 +46,7 @@ This project is developed adopting **Clean Architecture** principles to ensure s
 *   **Filtering Options:** Filter your past transactions by date, category, and transaction type.
 *   **Dark Mode Support:** Compatible dark mode following the system theme.
 
-### 🏗️ Architecture & Technologies
+### Architecture & Technologies
 
 The project is built upon the **Clean Architecture** layered structure:
 
@@ -60,7 +60,7 @@ The project is built upon the **Clean Architecture** layered structure:
 *   `fl_chart`: Charting library for visualizing financial data.
 *   `intl`: For date formatting and localization.
 
-## 🚀 Getting Started / Kurulum
+## Getting Started / Kurulum
 
 1.  **Clone the repository / Depoyu klonlayın:**
     ```bash
