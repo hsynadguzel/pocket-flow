@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/database/database_service.dart';
 import '../../../../core/models/transaction_model.dart';
 import 'package:intl/intl.dart';
 
@@ -9,9 +10,10 @@ class TransactionListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = transaction.isIncome ? Colors.green : Colors.red;
-    final backgroundColor = color.withOpacity(0.1);
+    final backgroundColor = color.withValues(alpha: 0.1);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -66,19 +68,23 @@ class TransactionListItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                transaction.category,
-                style: TextStyle(
-                  color: Colors.grey.shade500,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  transaction.category,
+                  style: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
         ),
         trailing: Text(
-          '${transaction.isIncome ? '+' : '-'}${NumberFormat.currency(locale: 'tr_TR', symbol: '₺').format(transaction.amount)}',
+          '${transaction.isIncome ? '+' : '-'}${NumberFormat.currency(locale: 'tr_TR', symbol: dbService.currencySymbol).format(transaction.amount)}',
           style: TextStyle(
             color: color,
             fontWeight: FontWeight.bold,

@@ -8,7 +8,7 @@
 PRODUCT_NAME = pocket_flow
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.pocketFlow
+PRODUCT_BUNDLE_IDENTIFIER = com.craftergarage.pocketFlow
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.craftergarage. All rights reserved.

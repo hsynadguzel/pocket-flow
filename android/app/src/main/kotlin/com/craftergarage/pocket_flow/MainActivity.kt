@@ -1,4 +1,4 @@
-package com.example.pocket_flow
+package com.craftergarage.pocket_flow
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,60 +1,49 @@
 import 'package:flutter/material.dart';
+import '../../../../core/models/transaction_model.dart';
 
 class Budget {
   final String category;
   final double spent;
   final double limit;
-  final IconData icon;
 
   const Budget({
     required this.category,
     required this.spent,
     required this.limit,
-    required this.icon,
   });
 
-  double get progress => (spent / limit).clamp(0.0, 1.0);
+  IconData get icon => Transaction.getCategoryIcon(category);
+
+  double get progress {
+    if (limit <= 0) return 0.0;
+    return (spent / limit).clamp(0.0, 1.0);
+  }
   bool get isOverBudget => spent > limit;
   bool get isNearLimit => progress >= 0.8;
+
+  Map<String, dynamic> toMap() {
+    return {
+      'category': category,
+      'limit_amount': limit,
+    };
+  }
+
+  factory Budget.fromMap(Map<String, dynamic> map, {double spent = 0.0}) {
+    return Budget(
+      category: map['category'] as String,
+      limit: (map['limit_amount'] as num).toDouble(),
+      spent: spent,
+    );
+  }
 }
 
 class MockBudgetData {
-  static const List<Budget> budgets = [
-    Budget(
-      category: 'Market',
-      spent: 2500,
-      limit: 3000,
-      icon: Icons.shopping_basket_rounded,
-    ),
-    Budget(
-      category: 'Kira',
-      spent: 25000,
-      limit: 25000,
-      icon: Icons.home_rounded,
-    ),
-    Budget(
-      category: 'Eğlence',
-      spent: 800,
-      limit: 1000,
-      icon: Icons.confirmation_number_rounded,
-    ),
-    Budget(
-      category: 'Ulaşım',
-      spent: 450,
-      limit: 1500,
-      icon: Icons.directions_car_rounded,
-    ),
-    Budget(
-      category: 'Yemek',
-      spent: 1200,
-      limit: 2000,
-      icon: Icons.restaurant_rounded,
-    ),
-    Budget(
-      category: 'Faturalar',
-      spent: 850,
-      limit: 800,
-      icon: Icons.receipt_long_rounded,
-    ),
+  static const List<Map<String, dynamic>> defaultBudgets = [
+    {'category': 'Market', 'limit_amount': 3000.0},
+    {'category': 'Kira', 'limit_amount': 25000.0},
+    {'category': 'Eğlence', 'limit_amount': 1000.0},
+    {'category': 'Ulaşım', 'limit_amount': 1500.0},
+    {'category': 'Yemek', 'limit_amount': 2000.0},
+    {'category': 'Faturalar', 'limit_amount': 800.0},
   ];
 }

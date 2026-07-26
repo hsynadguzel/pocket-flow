@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/database/database_service.dart';
 import '../../data/models/budget_model.dart';
 
 class BudgetCharts extends StatelessWidget {
@@ -75,10 +76,20 @@ class BudgetPieChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Generate sections dynamically based on mock data
-    // Limiting to top 4 categories + 'Others' for clarity in a small chart
-    final sortedBudgets = List<Budget>.from(MockBudgetData.budgets)
+    final dbService = DatabaseService();
+    
+    // Generate sections dynamically based on SQLite budgets
+    final sortedBudgets = List<Budget>.from(dbService.budgets)
       ..sort((a, b) => b.spent.compareTo(a.spent));
+
+    if (sortedBudgets.isEmpty) {
+      return Center(
+        child: Text(
+          'Bütçe kaydı yok',
+          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
+        ),
+      );
+    }
 
     // Simple color palette logic
     final colors = [
@@ -99,7 +110,7 @@ class BudgetPieChart extends StatelessWidget {
           final color = colors[i % colors.length];
           return PieChartSectionData(
             color: color,
-            value: budget.spent,
+            value: budget.spent > 0 ? budget.spent : 0.01, // Prevent 0 spent issues in pie
             title: '', // Too small for text inside
             radius: 18, // Don't make it too thick
             badgeWidget: _Badge(budget.icon, size: 20, borderColor: color),
@@ -147,18 +158,17 @@ class BudgetRadialChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double totalSpent = MockBudgetData.budgets.fold(
+    final dbService = DatabaseService();
+    
+    double totalSpent = dbService.budgets.fold(
       0,
       (sum, item) => sum + item.spent,
     );
-    double totalLimit = MockBudgetData.budgets.fold(
+    double totalLimit = dbService.budgets.fold(
       0,
       (sum, item) => sum + item.limit,
     );
 
-    // Filter out huge outlier (e.g. Rent) if it skews the chart too much strictly for visual balance?
-    // User requested "Kategori bazlı bütçe" earlier, but let's stick to showing true total.
-    // If totalLimit is 0 to avoid division by zero
     if (totalLimit == 0) totalLimit = 1;
 
     double progress = (totalSpent / totalLimit).clamp(0.0, 1.0);

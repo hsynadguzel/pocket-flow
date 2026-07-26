@@ -3,28 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-import '../../data/mock_dashboard_data.dart';
+import '../../../../core/database/database_service.dart';
+import '../../../../core/models/transaction_model.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Text(
-                'Merhaba, Hüseyin!',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ],
+          Expanded(
+            child: Text(
+              'Merhaba, ${dbService.username ?? 'Misafir'}!',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -36,7 +39,11 @@ class DashboardHeader extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  'Ocak 2026',
+                  () {
+                    final now = DateTime.now();
+                    final monthStr = DateFormat('MMMM yyyy', 'tr_TR').format(now);
+                    return monthStr[0].toUpperCase() + monthStr.substring(1);
+                  }(),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.primary,
@@ -62,6 +69,7 @@ class BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       padding: const EdgeInsets.all(24),
@@ -97,8 +105,8 @@ class BalanceCard extends StatelessWidget {
           Text(
             NumberFormat.currency(
               locale: 'tr_TR',
-              symbol: '₺',
-            ).format(DashboardData.totalBalance),
+              symbol: dbService.currencySymbol,
+            ).format(dbService.totalBalance),
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 32,
@@ -109,24 +117,29 @@ class BalanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatItem(
-                context,
-                'Gelir',
-                DashboardData.totalIncome,
-                Icons.arrow_upward_rounded,
-                Colors.greenAccent,
+              Expanded(
+                child: _buildStatItem(
+                  context,
+                  'Gelir',
+                  dbService.totalIncome,
+                  Icons.arrow_upward_rounded,
+                  Colors.greenAccent,
+                ),
               ),
               Container(
                 width: 1,
                 height: 40,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
                 color: Colors.white.withValues(alpha: 0.2),
               ),
-              _buildStatItem(
-                context,
-                'Gider',
-                DashboardData.totalExpense,
-                Icons.arrow_downward_rounded,
-                Colors.redAccent.shade100,
+              Expanded(
+                child: _buildStatItem(
+                  context,
+                  'Gider',
+                  dbService.totalExpense,
+                  Icons.arrow_downward_rounded,
+                  Colors.redAccent.shade100,
+                ),
               ),
             ],
           ),
@@ -142,6 +155,7 @@ class BalanceCard extends StatelessWidget {
     IconData icon,
     Color color,
   ) {
+    final dbService = DatabaseService();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -155,24 +169,29 @@ class BalanceCard extends StatelessWidget {
               ),
               child: Icon(icon, color: color, size: 16),
             ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 14,
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.poppins(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 14,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
-          NumberFormat.currency(locale: 'tr_TR', symbol: '₺').format(amount),
+          NumberFormat.currency(locale: 'tr_TR', symbol: dbService.currencySymbol).format(amount),
           style: GoogleFonts.poppins(
             color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
@@ -184,6 +203,20 @@ class DashboardChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
+    final incomeData = dbService.weeklyIncomeData;
+    final expenseData = dbService.weeklyExpenseData;
+    
+    // Dynamic Y-axis scale based on data
+    double maxVal = 100.0;
+    for (var v in incomeData) {
+      if (v > maxVal) maxVal = v;
+    }
+    for (var v in expenseData) {
+      if (v > maxVal) maxVal = v;
+    }
+    final maxYVal = (maxVal * 1.2).ceilToDouble();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       padding: const EdgeInsets.all(20),
@@ -213,7 +246,7 @@ class DashboardChart extends StatelessWidget {
             child: BarChart(
               BarChartData(
                 alignment: BarChartAlignment.spaceAround,
-                maxY: 1500,
+                maxY: maxYVal,
                 barTouchData: BarTouchData(enabled: false),
                 titlesData: FlTitlesData(
                   show: true,
@@ -274,23 +307,17 @@ class DashboardChart extends StatelessWidget {
                 gridData: const FlGridData(show: false),
                 borderData: FlBorderData(show: false),
                 barGroups: List.generate(7, (index) {
-                  // Mock logic for example
-                  // Using simple index based logic to vary height
                   return BarChartGroupData(
                     x: index,
                     barRods: [
                       BarChartRodData(
-                        toY: DashboardData.incomeData.length > index
-                            ? DashboardData.incomeData[index]
-                            : 0,
+                        toY: incomeData[index],
                         color: Theme.of(context).colorScheme.primary,
                         width: 8,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       BarChartRodData(
-                        toY: DashboardData.expenseData.length > index
-                            ? DashboardData.expenseData[index]
-                            : 0,
+                        toY: expenseData[index],
                         color: Colors.redAccent.shade100,
                         width: 8,
                         borderRadius: BorderRadius.circular(4),
@@ -312,6 +339,9 @@ class RecentTransactions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dbService = DatabaseService();
+    final recent = dbService.transactions.take(5).toList();
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -326,19 +356,29 @@ class RecentTransactions extends StatelessWidget {
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
-              TextButton(onPressed: () {}, child: const Text('Tümünü Gör')),
+              const SizedBox.shrink(), // Placeholder since tab layout controls views
             ],
           ),
           const SizedBox(height: 10),
-          ...DashboardData.recentTransactions.map(
-            (tx) => _buildTransactionItem(context, tx),
-          ),
+          if (recent.isEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24.0),
+                child: Text(
+                  'Kayıtlı işlem bulunmamaktadır.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                ),
+              ),
+            )
+          else
+            ...recent.map((tx) => _buildTransactionItem(context, tx)),
         ],
       ),
     );
   }
 
   Widget _buildTransactionItem(BuildContext context, Transaction tx) {
+    final dbService = DatabaseService();
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -389,7 +429,7 @@ class RecentTransactions extends StatelessWidget {
             ),
           ),
           Text(
-            '${tx.isIncome ? '+' : '-'}${NumberFormat.currency(locale: 'tr_TR', symbol: '₺').format(tx.amount)}',
+            '${tx.isIncome ? '+' : '-'}${NumberFormat.currency(locale: 'tr_TR', symbol: dbService.currencySymbol).format(tx.amount)}',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: tx.isIncome ? Colors.green : Colors.red,

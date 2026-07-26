@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/database/database_service.dart';
+import '../../../../core/models/transaction_model.dart';
 
 class AddPage extends StatefulWidget {
   const AddPage({super.key});
@@ -62,7 +64,7 @@ class _AddPageState extends State<AddPage> {
     }
   }
 
-  void _saveTransaction() {
+  void _saveTransaction() async {
     if (_formKey.currentState!.validate()) {
       if (_selectedCategory == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -76,25 +78,47 @@ class _AddPageState extends State<AddPage> {
       }
 
       final amount = double.parse(_amountController.text);
-      // final description = _descriptionController.text; // Unused
+      final title = _descriptionController.text.trim().isNotEmpty
+          ? _descriptionController.text.trim()
+          : _selectedCategory!;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${_isIncome ? 'Gelir' : 'Gider'} kaydedildi: $amount ₺',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: _isIncome ? Colors.green : Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
+      final tx = Transaction(
+        title: title,
+        amount: amount,
+        date: _selectedDate,
+        isIncome: _isIncome,
+        category: _selectedCategory!,
       );
 
-      _amountController.clear();
-      _descriptionController.clear();
-      setState(() {
-        _selectedDate = DateTime.now();
-        _selectedCategory = null;
-      });
+      try {
+        await DatabaseService().addTransaction(tx);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${_isIncome ? 'Gelir' : 'Gider'} başarıyla kaydedildi: $amount ₺',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            backgroundColor: _isIncome ? Colors.green : Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+        _amountController.clear();
+        _descriptionController.clear();
+        setState(() {
+          _selectedDate = DateTime.now();
+          _selectedCategory = null;
+        });
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata oluştu: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -224,7 +248,7 @@ class _AddPageState extends State<AddPage> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? primaryColor.withOpacity(0.1)
+                                    ? primaryColor.withValues(alpha: 0.1)
                                     : (isDark
                                           ? Colors.grey.shade800
                                           : Colors.grey.shade100),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/database/database_service.dart';
 import '../../data/models/budget_model.dart';
 import 'package:intl/intl.dart';
 
@@ -18,9 +19,10 @@ class BudgetCard extends StatelessWidget {
       progressColor = Theme.of(context).primaryColor;
     }
 
+    final dbService = DatabaseService();
     final currencyFormat = NumberFormat.currency(
       locale: 'tr_TR',
-      symbol: '₺',
+      symbol: dbService.currencySymbol,
       decimalDigits: 0,
     );
 
@@ -144,12 +146,16 @@ class BudgetCard extends StatelessWidget {
                     color: Colors.red,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    'Limit aşıldı! (${currencyFormat.format(budget.spent - budget.limit)})',
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      'Limit aşıldı! (${currencyFormat.format(budget.spent - budget.limit)})',
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
